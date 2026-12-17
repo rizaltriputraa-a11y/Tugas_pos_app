@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -10,11 +9,14 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\PurchaseController;
+use App\Http\Controllers\Admin\PurchaseReturnController;
+use App\Http\Controllers\Admin\PurchasePriceComparisonController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\ReportsAnalysisController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\StockReportController;
+use App\Http\Controllers\PurchaseReturnReportController;
 
 
 // =====================================================
@@ -111,6 +113,21 @@ Route::middleware('auth')->group(function () {
             // PEMBELIAN BARANG
             Route::resource('purchases', PurchaseController::class);
 
+
+            // PERBANDINGAN HARGA SUPPLIER
+            Route::get(
+                '/purchase-price-comparison',
+                [PurchasePriceComparisonController::class, 'index']
+            )->name('purchase-price-comparison');
+
+
+            // =================================================
+            // RETUR PEMBELIAN
+            // =================================================
+
+            Route::resource('purchase-returns', PurchaseReturnController::class)
+                ->only(['index', 'create', 'store', 'show']);
+
         });
 
 
@@ -167,6 +184,11 @@ Route::middleware('auth')->group(function () {
             // LAPORAN STOK MINIMUM
             Route::get('/stock-minimum', [StockReportController::class, 'index'])
                 ->name('stock-minimum');
+
+
+            // LAPORAN RETUR PEMBELIAN
+            Route::get('/purchase-returns', [PurchaseReturnReportController::class, 'index'])
+                ->name('purchase-returns');
 
 
             // AUDIT TRANSAKSI

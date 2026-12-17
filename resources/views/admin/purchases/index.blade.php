@@ -40,17 +40,33 @@
                             <td>{{ $purchase->purchase_date }}</td>
                             <td>{{ $purchase->supplier->name ?? '-' }}</td>
                             <td>{{ $purchase->total_items }}</td>
-                            <td>Rp {{ number_format($purchase->total_price, 0, ',', '.') }}</td>
                             <td>
-                               <a href="{{ route('admin.purchases.edit', $purchase) }}"
-                                    class="btn btn-warning btn-sm">
-                                    Edit
+                                Rp {{ number_format($purchase->total_price, 0, ',', '.') }}
+                            </td>
+                            <td>
+                                <a href="{{ route('admin.purchases.show', $purchase) }}"
+                                   class="btn btn-info btn-sm">
+                                    Detail
                                 </a>
+
+                                <form action="{{ route('admin.purchases.destroy', $purchase) }}"
+                                      method="POST"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Apakah Anda yakin akan menghapus Data Pembelian ini?')">
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        Hapus
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center">Belum ada pembelian.</td>
+                            <td colspan="7" class="text-center">
+                                Belum ada pembelian.
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>

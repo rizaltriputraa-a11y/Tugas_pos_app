@@ -302,6 +302,20 @@
                 Pembelian
             </a>
 
+            {{-- PERBANDINGAN HARGA SUPPLIER --}}
+            <a href="{{ route('admin.purchase-price-comparison') }}"
+               class="menu-link {{ request()->routeIs('admin.purchase-price-comparison') ? 'active' : '' }}">
+                <i class="bi bi-arrow-left-right"></i>
+                Perbandingan Harga Supplier
+            </a>
+
+            {{-- RETUR PEMBELIAN --}}
+            <a href="{{ route('admin.purchase-returns.index') }}"
+               class="menu-link {{ request()->routeIs('admin.purchase-returns.*') ? 'active' : '' }}">
+                <i class="bi bi-arrow-return-left"></i>
+                Retur Pembelian
+            </a>
+
         @endif
 
 
@@ -329,6 +343,13 @@
                class="menu-link {{ request()->routeIs('reports.stock-minimum') ? 'active' : '' }}">
                 <i class="bi bi-exclamation-triangle"></i>
                 Laporan Stok Minimum
+            </a>
+
+            {{-- LAPORAN RETUR PEMBELIAN --}}
+            <a href="{{ route('reports.purchase-returns') }}"
+               class="menu-link {{ request()->routeIs('reports.purchase-returns') ? 'active' : '' }}">
+                <i class="bi bi-clipboard-data"></i>
+                Laporan Retur Pembelian
             </a>
 
             <a href="{{ route('reports.history') }}"

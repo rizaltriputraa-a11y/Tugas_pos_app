@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\SalesMaster;
 use App\Models\SalesDetail;
+use App\Models\PurchaseDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -150,13 +151,76 @@ class ReportController extends Controller
             ->orderByDesc('total_sales')
             ->get();
 
+        /*
+        |--------------------------------------------------------------------------
+        | PERBANDINGAN HARGA PEMBELIAN ANTAR SUPPLIER
+        |--------------------------------------------------------------------------
+        */
+
+        $purchaseDetails = PurchaseDetail::with([
+            'product',
+            'purchase.supplier',
+        ])
+            ->whereHas('product')
+            ->whereHas('purchase.supplier')
+            ->get()
+            ->sortByDesc(function ($detail) {
+                return Carbon::parse($detail->purchase->purchase_date)->format('Ymd')
+                    . str_pad($detail->purchase_id, 12, '0', STR_PAD_LEFT)
+                    . str_pad($detail->id, 12, '0', STR_PAD_LEFT);
+            });
+
+        $purchaseComparisons = $purchaseDetails
+            ->groupBy('product_id')
+            ->map(function ($productDetails) {
+                $product = $productDetails->first()->product;
+
+                $supplierPrices = $productDetails
+                    ->groupBy(function ($detail) {
+                        return $detail->purchase->supplier_id;
+                    })
+                    ->map(function ($supplierDetails) {
+                        $latest = $supplierDetails->first();
+
+                        return [
+                            'supplier_id' => $latest->purchase->supplier_id,
+                            'supplier_name' => $latest->purchase->supplier->name,
+                            'price' => (int) $latest->unit_cost,
+                            'date' => $latest->purchase->purchase_date,
+                            'invoice' => $latest->purchase->invoice_number,
+                        ];
+                    })
+                    ->values();
+
+                $prices = $supplierPrices->pluck('price');
+
+                $cheapestPrice = $prices->min();
+                $highestPrice = $prices->max();
+
+                return [
+                    'product' => $product,
+                    'suppliers' => $supplierPrices,
+                    'cheapest_price' => $cheapestPrice,
+                    'highest_price' => $highestPrice,
+                    'difference' => $highestPrice - $cheapestPrice,
+                ];
+            })
+            ->filter(function ($item) {
+                return $item['suppliers']->count() >= 2;
+            })
+            ->sortBy(function ($item) {
+                return $item['product']->name;
+            })
+            ->values();
+
         return view('reports.history', compact(
             'transactions',
             'period',
             'from',
             'to',
             'cashiers',
-            'cashierSales'
+            'cashierSales',
+            'purchaseComparisons'
         ));
     }
 
